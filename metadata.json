@@ -1,0 +1,6 @@
+{
+  "name": "Little Flower School",
+  "description": "Official website and administration portal for Little Flower School, Kalyan Bhadarsa, Ayodhya, Uttar Pradesh",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

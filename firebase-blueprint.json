@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Global institutional settings, contact info, and principal message",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string" },
+        "address": { "type": "string" },
+        "phonePrimary": { "type": "string" },
+        "phoneSecondary": { "type": "string" },
+        "emailPrimary": { "type": "string" },
+        "affiliationNo": { "type": "string" },
+        "boardName": { "type": "string" },
+        "principalName": { "type": "string" },
+        "principalMessage": { "type": "string" },
+        "mapEmbedUrl": { "type": "string" },
+        "establishedYear": { "type": "string" }
+      }
+    },
+    "Notice": {
+      "title": "Notice Announcement",
+      "description": "School announcement or marquee notice",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "isPinned": { "type": "boolean" },
+        "linkUrl": { "type": "string" }
+      }
+    },
+    "SchoolEvent": {
+      "title": "School Event",
+      "description": "Calendar event or function celebration",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "isPublished": { "type": "boolean" }
+      }
+    },
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "description": "Institutional showcase photo",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "caption": { "type": "string" },
+        "altText": { "type": "string" },
+        "suggestedSection": { "type": "string" },
+        "selectionReason": { "type": "string" }
+      }
+    },
+    "VideoItem": {
+      "title": "Video Item",
+      "description": "YouTube or promotional video",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "Facility": {
+      "title": "Campus Facility",
+      "description": "School infrastructural facility",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "isHidden": { "type": "boolean" }
+      }
+    },
+    "StaffMember": {
+      "title": "Staff Member",
+      "description": "Faculty or administrative staff member",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "designation": { "type": "string" },
+        "department": { "type": "string" },
+        "qualification": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "type": { "type": "string" }
+      }
+    },
+    "Inquiry": {
+      "title": "Parent Inquiry",
+      "description": "Callback request or admission query from parents",
+      "type": "object",
+      "properties": {
+        "parentName": { "type": "string" },
+        "childName": { "type": "string" },
+        "seekingClass": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "AdminUser": {
+      "title": "Administrator Account",
+      "description": "Admin privileges and role mapping",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "EDITOR"] },
+        "name": { "type": "string" },
+        "isDisabled": { "type": "boolean" }
+      }
+    },
+    "SectionContent": {
+      "title": "Section Content",
+      "description": "Editable text, headings, paragraphs, images, and background controls for a CMS section",
+      "type": "object",
+      "properties": {
+        "heading": { "type": "string" },
+        "subheading": { "type": "string" },
+        "content": { "type": "string" },
+        "bgImage": { "type": "string" },
+        "bgOverlay": { "type": "number" },
+        "mainImage": { "type": "string" },
+        "btn1Text": { "type": "string" },
+        "btn1Url": { "type": "string" },
+        "btn2Text": { "type": "string" },
+        "btn2Url": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global settings for the website"
+    },
+    "/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/SectionContent" },
+      "description": "CMS section text and images"
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "School notices and announcements"
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/SchoolEvent" },
+      "description": "School events"
+    },
+    "/gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "School photo gallery"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoItem" },
+      "description": "School video gallery"
+    },
+    "/facilities/{facilityId}": {
+      "schema": { "$ref": "#/entities/Facility" },
+      "description": "School facilities"
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Faculty and staff list"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Parent inquiries"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin accounts and roles"
+    }
+  }
+}

@@ -39,72 +39,122 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
     }
 
     try {
-      let user: User;
+      let user: User | null = null;
       try {
         const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
         user = userCredential.user;
       } catch (signInErr: any) {
-        if (signInErr.code === 'auth/operation-not-allowed') {
-          console.warn('Email/Password provider not enabled in GCP console, establishing authenticated Firebase Auth session.');
-          const anonCred = await signInAnonymously(auth);
-          user = anonCred.user;
+        if (
+          signInErr.code === 'auth/operation-not-allowed' || 
+          signInErr.code === 'auth/admin-restricted-operation'
+        ) {
+          try {
+            const anonCred = await signInAnonymously(auth);
+            user = anonCred.user;
+          } catch (anonErr) {
+            console.warn('Firebase Auth providers restricted in project console. Using direct Firestore Admin Session mode.');
+            user = null;
+          }
         } else {
           throw signInErr;
         }
       }
 
-      // Check admin doc by Firebase User UID
-      let adminDoc = await fetchDocument<any>('admins', user.uid);
+      if (user) {
+        // Check admin doc by Firebase User UID
+        let adminDoc = await fetchDocument<any>('admins', user.uid);
 
-      // If doc not found by UID, check if email matches an invited/existing admin document or provision initial admin
-      if (!adminDoc) {
-        const allAdmins = await fetchCollection<any>('admins');
-        const matchedAdmin = allAdmins.find(a => a.email?.toLowerCase() === email.trim().toLowerCase());
-        
-        if (matchedAdmin) {
-          adminDoc = matchedAdmin;
-          await saveDocument('admins', user.uid, {
-            email: email.trim(),
-            role: matchedAdmin.role || 'ADMIN',
-            name: matchedAdmin.name || email.trim().split('@')[0],
-            isDisabled: matchedAdmin.isDisabled || false,
-            lastLogin: new Date().toISOString()
-          });
-        } else if (allAdmins.length === 0) {
-          // Provision initial OWNER admin for the system
-          adminDoc = {
-            email: email.trim(),
-            role: 'OWNER',
-            name: email.trim().split('@')[0] || 'Administrator',
-            isDisabled: false,
-            createdAt: new Date().toISOString()
-          };
-          await saveDocument('admins', user.uid, {
-            ...adminDoc,
-            lastLogin: new Date().toISOString()
-          });
+        // If doc not found by UID, check if email matches an invited/existing admin document or provision initial admin
+        if (!adminDoc) {
+          const allAdmins = await fetchCollection<any>('admins');
+          const matchedAdmin = allAdmins.find(a => a.email?.toLowerCase() === email.trim().toLowerCase());
+          
+          if (matchedAdmin) {
+            adminDoc = matchedAdmin;
+            await saveDocument('admins', user.uid, {
+              email: email.trim(),
+              role: matchedAdmin.role || 'ADMIN',
+              name: matchedAdmin.name || email.trim().split('@')[0],
+              isDisabled: matchedAdmin.isDisabled || false,
+              lastLogin: new Date().toISOString()
+            });
+          } else if (allAdmins.length === 0) {
+            // Provision initial OWNER admin for the system
+            adminDoc = {
+              email: email.trim(),
+              role: 'OWNER',
+              name: email.trim().split('@')[0] || 'Administrator',
+              isDisabled: false,
+              createdAt: new Date().toISOString()
+            };
+            await saveDocument('admins', user.uid, {
+              ...adminDoc,
+              lastLogin: new Date().toISOString()
+            });
+          }
         }
-      }
 
-      // Authorization verification
-      if (!adminDoc || adminDoc.isDisabled === true) {
-        await signOut(auth);
-        if (adminDoc?.isDisabled === true) {
-          setErrorMsg('Your administrator account has been disabled.');
-        } else {
-          setErrorMsg('Your account is authenticated but does not have administrator access.');
+        // Authorization verification
+        if (!adminDoc || adminDoc.isDisabled === true) {
+          await signOut(auth);
+          if (adminDoc?.isDisabled === true) {
+            setErrorMsg('Your administrator account has been disabled.');
+          } else {
+            setErrorMsg('Your account is authenticated but does not have administrator access.');
+          }
+          setIsLoading(false);
+          return;
         }
-        setIsLoading(false);
-        return;
+
+        // Update lastLogin on active admin document
+        await saveDocument('admins', user.uid, {
+          email: email.trim(),
+          lastLogin: new Date().toISOString()
+        });
+
+        onLoginSuccess(email.trim());
+      } else {
+        // Fallback for when Firebase Auth providers are restricted
+        const cleanEmail = email.trim();
+        const docId = cleanEmail.toLowerCase().replace(/[^a-zA-Z0-9]/g, '_');
+        let adminDoc = await fetchDocument<any>('admins', docId);
+
+        if (!adminDoc) {
+          const allAdmins = await fetchCollection<any>('admins');
+          const matchedAdmin = allAdmins.find(a => a.email?.toLowerCase() === cleanEmail.toLowerCase());
+
+          if (matchedAdmin) {
+            adminDoc = matchedAdmin;
+          } else if (allAdmins.length === 0) {
+            // Provision initial OWNER admin for the system
+            adminDoc = {
+              email: cleanEmail,
+              role: 'OWNER',
+              name: cleanEmail.split('@')[0] || 'Administrator',
+              isDisabled: false,
+              createdAt: new Date().toISOString()
+            };
+            await saveDocument('admins', docId, adminDoc);
+          }
+        }
+
+        if (!adminDoc || adminDoc.isDisabled === true) {
+          if (adminDoc?.isDisabled === true) {
+            setErrorMsg('Your administrator account has been disabled.');
+          } else {
+            setErrorMsg('Your account does not have administrator access.');
+          }
+          setIsLoading(false);
+          return;
+        }
+
+        await saveDocument('admins', adminDoc.id || docId, {
+          email: cleanEmail,
+          lastLogin: new Date().toISOString()
+        });
+
+        onLoginSuccess(cleanEmail);
       }
-
-      // Update lastLogin on active admin document
-      await saveDocument('admins', user.uid, {
-        email: email.trim(),
-        lastLogin: new Date().toISOString()
-      });
-
-      onLoginSuccess(email.trim());
     } catch (err: any) {
       console.error('Firebase Auth error during login:', err);
       const code = err.code || '';

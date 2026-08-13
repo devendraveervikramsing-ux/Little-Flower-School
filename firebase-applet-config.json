@@ -1,12 +1,12 @@
 {
   "projectId": "website-e9a12",
-  "appId": "1:website-e9a12:web:app",
-  "apiKey": "AIzaSy_website_e9a12_key",
+  "appId": "1:800840997738:web:efe582ba45464f8221a313",
+  "apiKey": "AIzaSyA-z6DaKhU99iFxCDwyTDx6UhXPOAk_o7Y",
   "authDomain": "website-e9a12.firebaseapp.com",
   "firestoreDatabaseId": "(default)",
   "storageBucket": "website-e9a12.firebasestorage.app",
-  "messagingSenderId": "",
-  "measurementId": "",
+  "messagingSenderId": "800840997738",
+  "measurementId": "G-JJZ5STXXYS",
   "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

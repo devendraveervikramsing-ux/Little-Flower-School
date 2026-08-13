@@ -52,10 +52,15 @@ import {
   Inquiry, 
   SiteSettings,
   SectionContent,
-  AdminUser
+  AdminUser,
+  MediaItem
 } from '../../types';
 import { OFFICIAL_LOGO_URL } from '../../data/schoolData';
 import { ImageUploaderControl } from './ImageUploaderControl';
+import { MediaUploaderControl } from './MediaUploaderControl';
+import { MediaLibrary } from './MediaLibrary';
+import { VisualWebsiteEditor } from './VisualWebsiteEditor';
+import { SectionBuilder } from './SectionBuilder';
 import { 
   auth, 
   reauthenticateWithCredential, 
@@ -79,7 +84,10 @@ interface AdminDashboardProps {
   inquiries: Inquiry[];
   siteSettings: SiteSettings;
   sectionsData: Record<string, SectionContent>;
+  mediaItems?: MediaItem[];
+  onRefreshMedia?: () => void;
   onSaveSection: (sectionId: string, data: SectionContent) => Promise<void>;
+  onSaveAllSections?: (sections: Record<string, SectionContent>) => Promise<void>;
   onAddNotice: (notice: Partial<Notice>) => void;
   onDeleteNotice: (id: string) => void;
   onAddEvent: (evt: Partial<SchoolEvent>) => void;
@@ -109,7 +117,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   inquiries,
   siteSettings,
   sectionsData,
+  mediaItems = [],
+  onRefreshMedia,
   onSaveSection,
+  onSaveAllSections,
   onAddNotice,
   onDeleteNotice,
   onAddEvent,
@@ -333,9 +344,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } catch (err: any) {}
   };
 
-  // Sidebar Menu Config - All 26 Required Sections
+  // Sidebar Menu Config - All Required CMS Sections
   const navCategories = [
     { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
+    { id: 'visual_builder', label: 'Visual Website Builder', icon: Sparkles },
+    { id: 'section_builder', label: 'Drag & Reorder Sections', icon: LayoutTemplate },
+    { id: 'media_library', label: 'Media Assets Library', icon: ImageIcon, count: mediaItems?.length || 0 },
     { id: 'homepage', label: 'Homepage Hero & Stats', icon: Home },
     { id: 'about', label: 'About & Vision', icon: Info },
     { id: 'history', label: 'History & Timeline', icon: Clock },
@@ -492,13 +506,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => setActiveTab('settings')}
-                  className="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2"
-                >
-                  <Lock className="w-4 h-4 text-amber-300" />
-                  <span>Account Security & Credentials</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setActiveTab('visual_builder')}
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Visual Website Builder</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('settings')}
+                    className="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2"
+                  >
+                    <Lock className="w-4 h-4 text-amber-300" />
+                    <span>Account Security</span>
+                  </button>
+                </div>
               </div>
 
               {/* Quick Metrics */}
@@ -550,6 +574,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* VISUAL WEBSITE BUILDER TAB */}
+          {activeTab === 'visual_builder' && (
+            <VisualWebsiteEditor
+              sectionsData={sectionsData}
+              siteSettings={draftSettings}
+              mediaItems={mediaItems || []}
+              onSaveSections={async (updated) => {
+                if (onSaveAllSections) {
+                  await onSaveAllSections(updated);
+                } else {
+                  for (const k of Object.keys(updated)) {
+                    await onSaveSection(k, updated[k]);
+                  }
+                }
+              }}
+              onSaveSettings={onUpdateSiteSettings}
+              onOpenMediaLibrary={() => setActiveTab('media_library')}
+            />
+          )}
+
+          {/* SECTION BUILDER TAB */}
+          {activeTab === 'section_builder' && (
+            <SectionBuilder
+              sectionsData={sectionsData}
+              onSaveSections={async (updated) => {
+                if (onSaveAllSections) {
+                  await onSaveAllSections(updated);
+                } else {
+                  for (const k of Object.keys(updated)) {
+                    await onSaveSection(k, updated[k]);
+                  }
+                }
+              }}
+            />
+          )}
+
+          {/* MEDIA ASSETS LIBRARY TAB */}
+          {activeTab === 'media_library' && (
+            <MediaLibrary
+              mediaItems={mediaItems || []}
+              onRefreshMedia={onRefreshMedia}
+            />
           )}
 
           {/* HOMEPAGE HERO & STATS TAB */}

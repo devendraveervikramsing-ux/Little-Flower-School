@@ -41,7 +41,8 @@ import {
   Facility,
   Inquiry, 
   SiteSettings,
-  SectionContent
+  SectionContent,
+  MediaItem
 } from './types';
 import { 
   fetchCollection, 
@@ -69,35 +70,45 @@ export function App() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(INITIAL_SITE_SETTINGS);
   const [sectionsData, setSectionsData] = useState<Record<string, SectionContent>>({});
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
 
   const [selectedNoticeModal, setSelectedNoticeModal] = useState<Notice | null>(null);
 
-  // Listen to Firebase Auth state
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        let adminDoc = await fetchDocument<any>('admins', user.uid);
-        if (!adminDoc) {
-          const allAdmins = await fetchCollection<any>('admins');
-          const matchedAdmin = allAdmins.find(a => a.email?.toLowerCase() === user.email?.toLowerCase());
-          if (matchedAdmin) {
-            adminDoc = matchedAdmin;
-            await saveDocument('admins', user.uid, {
-              email: user.email,
-              role: matchedAdmin.role || 'ADMIN',
-              name: matchedAdmin.name || user.email?.split('@')[0],
-              isDisabled: matchedAdmin.isDisabled || false,
-              lastLogin: new Date().toISOString()
-            });
-          }
-        }
+  const fetchMediaAssets = async () => {
+    try {
+      const items = await fetchCollection<MediaItem>('media');
+      setMediaItems(items);
+    } catch (e) {
+      console.log('Error fetching media library assets:', e);
+    }
+  };
 
-        if (adminDoc && adminDoc.isDisabled !== true) {
-          setAdminEmail(user.email || 'Admin');
+  // Handle initial /admin path in URL and browser history
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      if (path.startsWith('/admin') || window.location.hash === '#admin') {
+        setIsAdminOpen(true);
+      }
+
+      const handlePopState = () => {
+        if (window.location.pathname.startsWith('/admin') || window.location.hash === '#admin') {
+          setIsAdminOpen(true);
         } else {
-          setAdminEmail(null);
-          await signOut(auth);
+          setIsAdminOpen(false);
         }
+      };
+
+      window.addEventListener('popstate', handlePopState);
+      return () => window.removeEventListener('popstate', handlePopState);
+    }
+  }, []);
+
+  // Listen to Firebase Auth state as the single source of truth
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setAdminEmail(user.email || 'Admin');
       } else {
         setAdminEmail(null);
       }
@@ -139,6 +150,8 @@ export function App() {
           });
           setSectionsData(map);
         }
+
+        await fetchMediaAssets();
       } catch (err) {
         console.log('Running with initial offline/seeded state.');
       }
@@ -150,6 +163,13 @@ export function App() {
   const handleSaveSection = async (sectionId: string, data: SectionContent) => {
     await saveDocument('sections', sectionId, data);
     setSectionsData(prev => ({ ...prev, [sectionId]: data }));
+  };
+
+  const handleSaveAllSections = async (updatedMap: Record<string, SectionContent>) => {
+    for (const key of Object.keys(updatedMap)) {
+      await saveDocument('sections', key, updatedMap[key]);
+    }
+    setSectionsData(updatedMap);
   };
 
   // Handlers for Collections
@@ -329,7 +349,10 @@ export function App() {
         inquiries={inquiries}
         siteSettings={siteSettings}
         sectionsData={sectionsData}
+        mediaItems={mediaItems}
+        onRefreshMedia={fetchMediaAssets}
         onSaveSection={handleSaveSection}
+        onSaveAllSections={handleSaveAllSections}
         onAddNotice={handleAddNotice}
         onDeleteNotice={handleDeleteNotice}
         onAddEvent={handleAddEvent}
@@ -358,6 +381,7 @@ export function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenAdmin={() => setIsAdminOpen(true)}
+        siteSettings={siteSettings}
       />
 
       {/* Notice Marquee Banner */}

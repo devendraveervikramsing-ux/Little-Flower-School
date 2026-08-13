@@ -102,8 +102,55 @@ export interface AdminUser {
   lastLogin?: string;
 }
 
+export interface MediaItem {
+  id: string;
+  title: string;
+  type: 'image' | 'video';
+  url: string;
+  storagePath?: string;
+  size: number; // in bytes
+  fileType: string; // mime type e.g. image/png, video/mp4
+  category?: string;
+  altText?: string;
+  createdAt: number;
+}
+
+export interface ThemeSettings {
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  bgColor: string;
+  textColor: string;
+  headingFont: string;
+  bodyFont: string;
+  borderRadius: 'none' | 'sm' | 'md' | 'lg' | 'full';
+  headerStyle: 'standard' | 'floating' | 'centered';
+  enableAnimations: boolean;
+}
+
+export interface NavigationItem {
+  id: string;
+  label: string;
+  href: string;
+  order: number;
+  isVisible: boolean;
+  isExternal?: boolean;
+}
+
+export interface SEOConfig {
+  metaTitle: string;
+  metaDescription: string;
+  metaKeywords: string;
+  ogImageUrl: string;
+  faviconUrl?: string;
+  canonicalUrl?: string;
+}
+
 export interface SiteSettings {
   schoolName: string;
+  logoUrl?: string;
+  footerLogoUrl?: string;
+  faviconUrl?: string;
   address: string;
   phonePrimary: string;
   phoneSecondary: string;
@@ -112,6 +159,7 @@ export interface SiteSettings {
   boardName: string;
   principalName: string;
   principalMessage: string;
+  principalPhotoUrl?: string;
   mapEmbedUrl: string;
   googleMapsUrl?: string;
   whatsappNumber?: string;
@@ -129,15 +177,27 @@ export interface SiteSettings {
 
 export interface SectionContent {
   id: string;
+  name?: string;
+  isHidden?: boolean;
+  order?: number;
   heading?: string;
   subheading?: string;
   content?: string;
   bgImage?: string;
+  bgVideoUrl?: string;
   bgOverlay?: number; // Opacity 0 to 1
+  bgColor?: string;
+  textColor?: string;
   mainImage?: string;
+  mainVideoUrl?: string;
   btn1Text?: string;
   btn1Url?: string;
   btn2Text?: string;
   btn2Url?: string;
+  fontSize?: string; // e.g. 'text-base', 'text-lg', 'text-xl'
+  fontWeight?: string; // e.g. 'font-normal', 'font-semibold', 'font-bold'
+  alignment?: 'left' | 'center' | 'right';
+  paddingY?: 'py-4' | 'py-8' | 'py-12' | 'py-16' | 'py-24';
   extraData?: Record<string, any>;
 }
+

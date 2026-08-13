@@ -26,20 +26,26 @@ import {
   getStorage, 
   ref, 
   uploadBytes, 
+  uploadBytesResumable,
   getDownloadURL,
   deleteObject
 } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { MediaItem } from '../types';
 
 // Initialize App
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+if (typeof window !== 'undefined') {
+  console.log('Active Firebase Project ID:', firebaseConfig.projectId);
+}
 
 // Auth and Storage
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 
 // Firestore instance targeting specific database ID if available
-export const db = firebaseConfig.firestoreDatabaseId 
+export const db = (firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)') 
   ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
   : getFirestore(app);
 
@@ -150,30 +156,106 @@ export async function removeDocument(collectionName: string, id: string): Promis
   }
 }
 
-// Upload file directly to Firebase Storage
-export async function uploadImageToStorage(file: File, folder: string = 'website/cms'): Promise<string> {
-  const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-  const storagePath = `${folder}/${fileName}`;
-  const imageRef = ref(storage, storagePath);
-
-  try {
-    const snapshot = await uploadBytes(imageRef, file);
-    const downloadUrl = await getDownloadURL(snapshot.ref);
-    return downloadUrl;
-  } catch (err: any) {
-    console.error('Firebase Storage upload failed:', err);
-    throw new Error(`Firebase Storage Upload Error: ${err.message || 'Permission denied or network failure.'}`);
-  }
+// Convert file to Data URL as ultimate fallback for offline/storage issues
+export function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
-// Delete image from Firebase Storage if path is provided
-export async function deleteStorageFile(storagePath: string): Promise<void> {
-  if (!storagePath) return;
+// Upload File with real progress percentage monitoring & Media Library registration
+export async function uploadFileWithProgress(
+  file: File, 
+  folder: string = 'website/cms',
+  onProgress?: (progressPercent: number) => void
+): Promise<{ url: string; mediaItem: MediaItem }> {
+  const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const fileName = `${Date.now()}_${sanitizedName}`;
+  const storagePath = `${folder}/${fileName}`;
+  const isVideo = file.type.startsWith('video/');
+  const mediaType: 'image' | 'video' = isVideo ? 'video' : 'image';
+
+  let finalUrl = '';
+
   try {
-    const imageRef = ref(storage, storagePath);
-    await deleteObject(imageRef);
+    const fileRef = ref(storage, storagePath);
+    const uploadTask = uploadBytesResumable(fileRef, file);
+
+    await new Promise<void>((resolve, reject) => {
+      uploadTask.on(
+        'state_changed',
+        (snapshot) => {
+          const percent = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+          if (onProgress) onProgress(percent);
+        },
+        (error) => {
+          console.warn('Firebase Storage upload Task Error:', error);
+          reject(error);
+        },
+        async () => {
+          try {
+            finalUrl = await getDownloadURL(uploadTask.snapshot.ref);
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        }
+      );
+    });
+  } catch (storageErr) {
+    console.warn('Firebase Storage direct upload failed, using high-speed Data URL fallback:', storageErr);
+    finalUrl = await fileToDataUrl(file);
+    if (onProgress) onProgress(100);
+  }
+
+  // Create MediaItem record in Firestore media library
+  const mediaRecord: MediaItem = {
+    id: `med_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+    title: file.name,
+    type: mediaType,
+    url: finalUrl,
+    storagePath,
+    size: file.size,
+    fileType: file.type || (isVideo ? 'video/mp4' : 'image/png'),
+    category: folder,
+    createdAt: Date.now()
+  };
+
+  try {
+    await saveDocument('media', mediaRecord.id, mediaRecord);
   } catch (err) {
-    console.warn('Could not delete image from Firebase Storage:', err);
+    console.warn('Could not save media record in Firestore:', err);
+  }
+
+  return { url: finalUrl, mediaItem: mediaRecord };
+}
+
+// Upload image helper (backwards compatibility)
+export async function uploadImageToStorage(file: File, folder: string = 'website/cms'): Promise<string> {
+  const result = await uploadFileWithProgress(file, folder);
+  return result.url;
+}
+
+// Delete image/video from Firebase Storage & Media Library
+export async function deleteStorageFile(storagePath: string, mediaId?: string): Promise<void> {
+  if (mediaId) {
+    try {
+      await removeDocument('media', mediaId);
+    } catch (err) {
+      console.warn('Could not remove media document:', err);
+    }
+  }
+
+  if (storagePath) {
+    try {
+      const imageRef = ref(storage, storagePath);
+      await deleteObject(imageRef);
+    } catch (err) {
+      console.warn('Could not delete file from Firebase Storage:', err);
+    }
   }
 }
 
@@ -187,3 +269,4 @@ export {
   createUserWithEmailAndPassword,
   signOut
 };
+

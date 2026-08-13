@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { 
   signInWithEmailAndPassword, 
-  signInAnonymously,
   sendPasswordResetEmail,
   User
 } from 'firebase/auth';
-import { auth, saveDocument, fetchDocument, fetchCollection, signOut } from '../../lib/firebase';
+import { auth, saveDocument } from '../../lib/firebase';
 import { OFFICIAL_LOGO_URL } from '../../data/schoolData';
 import { Lock, Mail, Key, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
 
@@ -32,139 +31,60 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (!email || !password) {
+    const cleanEmail = email.trim();
+    const cleanPassword = password;
+
+    if (!cleanEmail || !cleanPassword) {
       setErrorMsg('Please enter both Email and Password.');
       setIsLoading(false);
       return;
     }
 
     try {
-      let user: User | null = null;
+      // 1. Authenticate with Firebase Authentication
+      const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
+      const user: User = userCredential.user;
+
+      if (!user) {
+        setErrorMsg('Authentication failed: No user returned from Firebase.');
+        setIsLoading(false);
+        return;
+      }
+
+      // 2. Record login timestamp under admins/{user.uid} in Firestore
       try {
-        const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
-        user = userCredential.user;
-      } catch (signInErr: any) {
-        if (
-          signInErr.code === 'auth/operation-not-allowed' || 
-          signInErr.code === 'auth/admin-restricted-operation'
-        ) {
-          try {
-            const anonCred = await signInAnonymously(auth);
-            user = anonCred.user;
-          } catch (anonErr) {
-            console.warn('Firebase Auth providers restricted in project console. Using direct Firestore Admin Session mode.');
-            user = null;
-          }
-        } else {
-          throw signInErr;
-        }
-      }
-
-      if (user) {
-        // Check admin doc by Firebase User UID
-        let adminDoc = await fetchDocument<any>('admins', user.uid);
-
-        // If doc not found by UID, check if email matches an invited/existing admin document or provision initial admin
-        if (!adminDoc) {
-          const allAdmins = await fetchCollection<any>('admins');
-          const matchedAdmin = allAdmins.find(a => a.email?.toLowerCase() === email.trim().toLowerCase());
-          
-          if (matchedAdmin) {
-            adminDoc = matchedAdmin;
-            await saveDocument('admins', user.uid, {
-              email: email.trim(),
-              role: matchedAdmin.role || 'ADMIN',
-              name: matchedAdmin.name || email.trim().split('@')[0],
-              isDisabled: matchedAdmin.isDisabled || false,
-              lastLogin: new Date().toISOString()
-            });
-          } else if (allAdmins.length === 0) {
-            // Provision initial OWNER admin for the system
-            adminDoc = {
-              email: email.trim(),
-              role: 'OWNER',
-              name: email.trim().split('@')[0] || 'Administrator',
-              isDisabled: false,
-              createdAt: new Date().toISOString()
-            };
-            await saveDocument('admins', user.uid, {
-              ...adminDoc,
-              lastLogin: new Date().toISOString()
-            });
-          }
-        }
-
-        // Authorization verification
-        if (!adminDoc || adminDoc.isDisabled === true) {
-          await signOut(auth);
-          if (adminDoc?.isDisabled === true) {
-            setErrorMsg('Your administrator account has been disabled.');
-          } else {
-            setErrorMsg('Your account is authenticated but does not have administrator access.');
-          }
-          setIsLoading(false);
-          return;
-        }
-
-        // Update lastLogin on active admin document
         await saveDocument('admins', user.uid, {
-          email: email.trim(),
+          email: user.email || cleanEmail,
+          uid: user.uid,
           lastLogin: new Date().toISOString()
         });
-
-        onLoginSuccess(email.trim());
-      } else {
-        // Fallback for when Firebase Auth providers are restricted
-        const cleanEmail = email.trim();
-        const docId = cleanEmail.toLowerCase().replace(/[^a-zA-Z0-9]/g, '_');
-        let adminDoc = await fetchDocument<any>('admins', docId);
-
-        if (!adminDoc) {
-          const allAdmins = await fetchCollection<any>('admins');
-          const matchedAdmin = allAdmins.find(a => a.email?.toLowerCase() === cleanEmail.toLowerCase());
-
-          if (matchedAdmin) {
-            adminDoc = matchedAdmin;
-          } else if (allAdmins.length === 0) {
-            // Provision initial OWNER admin for the system
-            adminDoc = {
-              email: cleanEmail,
-              role: 'OWNER',
-              name: cleanEmail.split('@')[0] || 'Administrator',
-              isDisabled: false,
-              createdAt: new Date().toISOString()
-            };
-            await saveDocument('admins', docId, adminDoc);
-          }
-        }
-
-        if (!adminDoc || adminDoc.isDisabled === true) {
-          if (adminDoc?.isDisabled === true) {
-            setErrorMsg('Your administrator account has been disabled.');
-          } else {
-            setErrorMsg('Your account does not have administrator access.');
-          }
-          setIsLoading(false);
-          return;
-        }
-
-        await saveDocument('admins', adminDoc.id || docId, {
-          email: cleanEmail,
-          lastLogin: new Date().toISOString()
-        });
-
-        onLoginSuccess(cleanEmail);
+      } catch (docErr) {
+        console.warn('Optional admin metadata update in Firestore:', docErr);
       }
-    } catch (err: any) {
-      console.error('Firebase Auth error during login:', err);
-      const code = err.code || '';
 
-      if (code === 'auth/user-not-found' || code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
-        setErrorMsg('Invalid email or password. Please check your credentials and try again.');
+      onLoginSuccess(user.email || cleanEmail);
+    } catch (err: any) {
+      console.error('Firebase Authentication error during sign-in:', err);
+      const code = err?.code || '';
+
+      if (
+        code === 'auth/invalid-credential' || 
+        code === 'auth/user-not-found' || 
+        code === 'auth/wrong-password'
+      ) {
+        setErrorMsg('Incorrect email or password. Please verify the credentials match the user created in Firebase Console.');
+      } else if (code === 'auth/invalid-email') {
+        setErrorMsg('Please enter a valid email address.');
+      } else if (code === 'auth/user-disabled') {
+        setErrorMsg('This administrator account has been disabled in Firebase Console.');
       } else if (code === 'auth/too-many-requests') {
-        setErrorMsg('Access blocked due to too many failed attempts. Please try again later or reset password.');
+        setErrorMsg('Access temporarily blocked due to too many failed attempts. Please try again later or reset password.');
+      } else if (code === 'auth/operation-not-allowed') {
+        setErrorMsg('Firebase Email/Password authentication must be enabled in Firebase Console (Authentication > Sign-in method > Email/Password).');
+      } else if (code === 'auth/network-request-failed') {
+        setErrorMsg('Network error: Unable to connect to Firebase authentication servers.');
       } else {
-        setErrorMsg(`Authentication Error: ${err.message || 'Unable to sign in.'}`);
+        setErrorMsg(err.message || 'Firebase authentication failed. Please check your credentials.');
       }
     } finally {
       setIsLoading(false);
@@ -176,8 +96,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
     if (!resetEmail) return;
 
     try {
-      await sendPasswordResetEmail(auth, resetEmail);
-      setResetStatus('Password reset link sent to your email! Please check your inbox.');
+      await sendPasswordResetEmail(auth, resetEmail.trim());
+      setResetStatus('Password reset link sent! Please check your email inbox.');
     } catch (err: any) {
       console.error('Password reset error:', err);
       setResetStatus(`Failed to send reset email: ${err.message}`);

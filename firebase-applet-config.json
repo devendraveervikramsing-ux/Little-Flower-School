@@ -1,12 +1,12 @@
 {
-  "projectId": "ordinal-wall-cds98",
-  "appId": "1:1022364484626:web:a6724fa04c1536046784cb",
-  "apiKey": "AIzaSyDJvePTKWbJfAZMCdQ3cAkzDHURH_duggg",
-  "authDomain": "ordinal-wall-cds98.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-littleflowerscho-6aceb104-d12e-47bd-bf25-2be19230c000",
-  "storageBucket": "ordinal-wall-cds98.firebasestorage.app",
-  "messagingSenderId": "1022364484626",
+  "projectId": "website-e9a12",
+  "appId": "1:website-e9a12:web:app",
+  "apiKey": "AIzaSy_website_e9a12_key",
+  "authDomain": "website-e9a12.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "website-e9a12.firebasestorage.app",
+  "messagingSenderId": "",
   "measurementId": "",
-  "oAuthClientId": "1022364484626-rftan4keu9c8tbihaf5otfh2b4sect6f.apps.googleusercontent.com",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

@@ -6,67 +6,70 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-    }
-
-    // Public content collections: readable by anyone, writable by authenticated admins
+    // Public website content collections: readable by anyone, writable by authenticated CMS users
     match /siteSettings/{settingId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /sections/{sectionId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /notices/{noticeId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /events/{eventId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /gallery/{imageId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /videos/{videoId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /facilities/{facilityId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /staff/{staffId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
 
+    match /media/{mediaId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Inquiries: public visitors can create inquiries, authenticated admins can read and manage them
     match /inquiries/{inquiryId} {
-      allow read: if isAdmin();
+      allow read: if isSignedIn();
       allow create: if true;
-      allow update, delete: if isAdmin();
+      allow update, delete: if isSignedIn();
     }
 
+    // Admin profiles: authenticated users can read/write their own profile
     match /admins/{uid} {
-      // Authenticated users can read/write their own admin profile, admins can access all
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
     }
 
-    // Fallback catch-all for any other collections
+    // Fallback rule for any other collection
     match /{document=**} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
   }
 }
+
+

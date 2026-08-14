@@ -13,9 +13,22 @@ import {
   CheckCircle2 
 } from 'lucide-react';
 import { INITIAL_SITE_SETTINGS, OFFICIAL_LOGO_URL, CULTURAL_EVENT_URL } from '../data/schoolData';
+import { SectionContent, SiteSettings } from '../types';
 
-export const AboutSection: React.FC = () => {
+interface AboutSectionProps {
+  content?: SectionContent;
+  siteSettings?: SiteSettings;
+}
+
+export const AboutSection: React.FC<AboutSectionProps> = ({ content, siteSettings }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+
+  const heading = content?.heading || "Welcome to Little Flower School, Ayodhya";
+  const subheading = content?.subheading || "About Our Institution";
+  const bodyContent = content?.content || "A Catholic Minority Educational Institution established to impart value-based, high-quality CISCE education, fostering academic distinction, character, and spiritual excellence.";
+  const mainImg = content?.mainImage || CULTURAL_EVENT_URL;
+  const principalMsg = siteSettings?.principalMessage || INITIAL_SITE_SETTINGS.principalMessage;
+  const principalName = siteSettings?.principalName || INITIAL_SITE_SETTINGS.principalName;
 
   return (
     <section className="py-16 bg-white" id="about">
@@ -24,14 +37,14 @@ export const AboutSection: React.FC = () => {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-            About Our Institution
+            {subheading}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Welcome to Little Flower School, Ayodhya
+            {heading}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            A Catholic Minority Educational Institution established to impart value-based, high-quality CISCE education, fostering academic distinction, character, and spiritual excellence.
+            {bodyContent}
           </p>
         </div>
 
@@ -42,7 +55,7 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-5 space-y-6">
             <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200">
               <img 
-                src={CULTURAL_EVENT_URL} 
+                src={mainImg} 
                 alt="Little Flower School Cultural Event" 
                 className="w-full h-80 object-cover"
                 referrerPolicy="no-referrer"
@@ -62,10 +75,10 @@ export const AboutSection: React.FC = () => {
             <div className="bg-sky-50 border border-sky-100 p-6 rounded-2xl space-y-3 relative">
               <Quote className="w-8 h-8 text-sky-300 absolute top-4 right-4" />
               <p className="text-xs sm:text-sm text-slate-700 italic leading-relaxed">
-                "{INITIAL_SITE_SETTINGS.principalMessage}"
+                "{principalMsg}"
               </p>
               <div className="pt-2">
-                <p className="font-bold text-slate-900 text-sm">{INITIAL_SITE_SETTINGS.principalName}</p>
+                <p className="font-bold text-slate-900 text-sm">{principalName}</p>
                 <p className="text-xs text-sky-800 font-medium">Principal, Little Flower School</p>
               </div>
             </div>

@@ -27,22 +27,24 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onApply, content }) => {
   const btn2 = content?.btn2Text || 'Explore Campus';
 
   return (
-    <div className="relative bg-slate-950 text-white overflow-hidden">
+    <div className="relative bg-slate-950 text-white overflow-hidden min-h-[580px] sm:min-h-[640px] flex items-center">
       {/* Background Hero Image with Dynamic Overlay */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <img 
           src={bgImg} 
           alt="Little Flower School Building Kalyan Bhadarsa Ayodhya" 
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-[center_35%] transform scale-100 transition duration-700"
           referrerPolicy="no-referrer"
         />
+        {/* Multilayer gradient: darkens left side for text readability while preserving the architectural facade and sky */}
         <div 
-          className="absolute inset-0 bg-slate-950 transition-opacity"
-          style={{ opacity: overlayOpacity }}
+          className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-slate-950/40 sm:from-slate-950/85 sm:via-slate-950/60 sm:to-slate-950/20"
+          style={{ opacity: overlayOpacity > 0 ? overlayOpacity * 1.5 : 0.65 }}
         />
+        <div className="absolute inset-0 bg-radial from-transparent via-transparent to-slate-950/50" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28">
         <div className="grid lg:grid-cols-12 gap-8 items-center">
           
           {/* Main Hero Copy */}

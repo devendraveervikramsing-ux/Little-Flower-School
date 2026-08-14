@@ -31,9 +31,18 @@ export const StaffSection: React.FC<StaffSectionProps> = ({ staff }) => {
               className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3 hover:shadow-md transition duration-300"
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-sky-900 text-amber-400 font-bold flex items-center justify-center text-lg shadow-xs flex-shrink-0 font-serif">
-                  {member.name.charAt(0)}
-                </div>
+                {member.imageUrl ? (
+                  <img 
+                    src={member.imageUrl} 
+                    alt={member.name} 
+                    className="w-12 h-12 rounded-full object-cover shadow-xs flex-shrink-0 border border-slate-200"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-sky-900 text-amber-400 font-bold flex items-center justify-center text-lg shadow-xs flex-shrink-0 font-serif">
+                    {member.name.charAt(0)}
+                  </div>
+                )}
                 <div>
                   <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 uppercase">
                     {member.type}

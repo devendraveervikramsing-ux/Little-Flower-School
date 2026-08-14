@@ -10,9 +10,18 @@ import {
   Globe2, 
   FileCheck2 
 } from 'lucide-react';
+import { SectionContent } from '../types';
 
-export const AcademicsSection: React.FC = () => {
+interface AcademicsSectionProps {
+  content?: SectionContent;
+}
+
+export const AcademicsSection: React.FC<AcademicsSectionProps> = ({ content }) => {
   const [activeWing, setActiveWing] = useState<'kindergarten' | 'primary' | 'middle' | 'secondary' | 'senior'>('kindergarten');
+
+  const heading = content?.heading || "Curriculum & Academic Structure";
+  const subheading = content?.subheading || "Academic Excellence";
+  const bodyDesc = content?.content || "Affiliated to the Council for the Indian School Certificate Examinations (CISCE), New Delhi (ICSE / ISC).";
 
   const wings = [
     {
@@ -63,14 +72,14 @@ export const AcademicsSection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-100/70 px-3 py-1 rounded-full border border-sky-200">
-            Academic Excellence
+            {subheading}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Curriculum & Academic Structure
+            {heading}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            Affiliated to the Council for the Indian School Certificate Examinations (CISCE), New Delhi (ICSE / ISC).
+            {bodyDesc}
           </p>
         </div>
 

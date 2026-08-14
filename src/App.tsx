@@ -151,6 +151,11 @@ export function App() {
           setSectionsData(map);
         }
 
+        const firestoreSettings = await fetchDocument<SiteSettings>('siteSettings', 'main');
+        if (firestoreSettings) {
+          setSiteSettings(firestoreSettings);
+        }
+
         await fetchMediaAssets();
       } catch (err) {
         console.log('Running with initial offline/seeded state.');
@@ -400,7 +405,7 @@ export function App() {
         {activeTab === 'home' && (
           <>
             <Hero 
-              content={sectionsData.homepage}
+              content={sectionsData.homepage || sectionsData.hero}
               onExplore={() => {
                 const el = document.getElementById('quick-nav');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -413,48 +418,48 @@ export function App() {
               <QuickAccess onSelectTab={setActiveTab} />
             </div>
 
-            <AboutSection />
-            <HistorySection />
-            <ManagementSection />
-            <AcademicsSection />
-            <CampusFacilitiesSection />
-            <LibrarySection />
-            <StudentLifeSection />
+            <AboutSection content={sectionsData.about} siteSettings={siteSettings} />
+            <HistorySection content={sectionsData.history} />
+            <ManagementSection content={sectionsData.management} siteSettings={siteSettings} />
+            <AcademicsSection content={sectionsData.academics} />
+            <CampusFacilitiesSection facilities={facilities} content={sectionsData.facilities || sectionsData.campus} />
+            <LibrarySection content={sectionsData.library} />
+            <StudentLifeSection content={sectionsData.studentLife || sectionsData.student_life} />
             <EventsSection events={events} />
             <GallerySection images={gallery} />
             <VideoGallerySection videos={videos} />
-            <AdmissionsSection />
-            <RulesUniformSection />
+            <AdmissionsSection content={sectionsData.admissions} />
+            <RulesUniformSection content={sectionsData.rules || sectionsData.uniform} />
             <StaffSection staff={staff} />
-            <ContactSection />
+            <ContactSection content={sectionsData.contact} siteSettings={siteSettings} />
           </>
         )}
 
         {activeTab === 'about' && (
           <div className="pt-4">
-            <AboutSection />
-            <HistorySection />
-            <ManagementSection />
+            <AboutSection content={sectionsData.about} siteSettings={siteSettings} />
+            <HistorySection content={sectionsData.history} />
+            <ManagementSection content={sectionsData.management} siteSettings={siteSettings} />
           </div>
         )}
 
         {activeTab === 'academics' && (
           <div className="pt-4">
-            <AcademicsSection />
-            <LibrarySection />
+            <AcademicsSection content={sectionsData.academics} />
+            <LibrarySection content={sectionsData.library} />
           </div>
         )}
 
         {activeTab === 'campus' && (
           <div className="pt-4">
-            <CampusFacilitiesSection />
-            <LibrarySection />
+            <CampusFacilitiesSection facilities={facilities} content={sectionsData.facilities || sectionsData.campus} />
+            <LibrarySection content={sectionsData.library} />
           </div>
         )}
 
         {activeTab === 'student-life' && (
           <div className="pt-4">
-            <StudentLifeSection />
+            <StudentLifeSection content={sectionsData.studentLife || sectionsData.student_life} />
             <VideoGallerySection videos={videos} />
           </div>
         )}
@@ -474,19 +479,19 @@ export function App() {
 
         {activeTab === 'admissions' && (
           <div className="pt-4">
-            <AdmissionsSection />
+            <AdmissionsSection content={sectionsData.admissions} />
           </div>
         )}
 
         {activeTab === 'rules-uniform' && (
           <div className="pt-4">
-            <RulesUniformSection />
+            <RulesUniformSection content={sectionsData.rules || sectionsData.uniform} />
           </div>
         )}
 
         {activeTab === 'contact' && (
           <div className="pt-4">
-            <ContactSection />
+            <ContactSection content={sectionsData.contact} siteSettings={siteSettings} />
             <StaffSection staff={staff} />
           </div>
         )}
@@ -496,6 +501,7 @@ export function App() {
       <Footer 
         onSelectTab={setActiveTab}
         onOpenAdmin={() => setIsAdminOpen(true)}
+        siteSettings={siteSettings}
       />
 
       {/* Notice Detail Modal */}

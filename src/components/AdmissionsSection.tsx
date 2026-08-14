@@ -12,14 +12,23 @@ import {
 } from 'lucide-react';
 import { ELIGIBILITY_CRITERIA } from '../data/schoolData';
 import { createDocument } from '../lib/firebase';
+import { SectionContent } from '../types';
 
-export const AdmissionsSection: React.FC = () => {
+interface AdmissionsSectionProps {
+  content?: SectionContent;
+}
+
+export const AdmissionsSection: React.FC<AdmissionsSectionProps> = ({ content }) => {
   const [parentName, setParentName] = useState('');
   const [childName, setChildName] = useState('');
   const [seekingClass, setSeekingClass] = useState('L.K.G.');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+
+  const headingText = content?.heading || 'Admissions 2025-26 Overview & Guidelines';
+  const subheadingText = content?.subheading || 'Admissions Portal';
+  const descText = content?.content || 'Welcome to Little Flower School. We invite parents to register early for LKG, UKG, Primary, Secondary, and Senior Secondary (Science & Commerce) streams.';
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -67,14 +76,14 @@ export const AdmissionsSection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-            Admissions Portal
+            {subheadingText}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Admissions 2025-26 Overview & Guidelines
+            {headingText}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            Welcome to Little Flower School. We invite parents to register early for LKG, UKG, Primary, Secondary, and Senior Secondary (Science & Commerce) streams.
+            {descText}
           </p>
         </div>
 

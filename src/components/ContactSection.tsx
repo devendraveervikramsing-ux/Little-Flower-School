@@ -12,8 +12,14 @@ import {
 } from 'lucide-react';
 import { INITIAL_SITE_SETTINGS } from '../data/schoolData';
 import { createDocument } from '../lib/firebase';
+import { SectionContent, SiteSettings } from '../types';
 
-export const ContactSection: React.FC = () => {
+interface ContactSectionProps {
+  content?: SectionContent;
+  siteSettings?: SiteSettings;
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({ content, siteSettings }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -22,6 +28,15 @@ export const ContactSection: React.FC = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const heading = content?.heading || "Contact & Location Details";
+  const subheading = content?.subheading || "Reach Out";
+  const bodyDesc = content?.content || "We welcome parents, alumni, and visitors to connect with the Little Flower School administration desk.";
+  
+  const address = siteSettings?.address || INITIAL_SITE_SETTINGS.address;
+  const phonePrimary = siteSettings?.phonePrimary || INITIAL_SITE_SETTINGS.phonePrimary;
+  const phoneSecondary = siteSettings?.phoneSecondary || INITIAL_SITE_SETTINGS.phoneSecondary;
+  const emailPrimary = siteSettings?.emailPrimary || INITIAL_SITE_SETTINGS.emailPrimary;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,14 +71,14 @@ export const ContactSection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-            Reach Out
+            {subheading}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Contact & Location Details
+            {heading}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            We welcome parents, alumni, and visitors to connect with the Little Flower School administration desk.
+            {bodyDesc}
           </p>
         </div>
 
@@ -75,7 +90,7 @@ export const ContactSection: React.FC = () => {
             </div>
             <h3 className="font-bold text-slate-900 font-serif text-sm pt-2">Campus Address</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              {INITIAL_SITE_SETTINGS.address}
+              {address}
             </p>
           </div>
 
@@ -85,8 +100,8 @@ export const ContactSection: React.FC = () => {
             </div>
             <h3 className="font-bold text-slate-900 font-serif text-sm pt-2">Phone Lines</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              +91 {INITIAL_SITE_SETTINGS.phonePrimary}<br />
-              +91 {INITIAL_SITE_SETTINGS.phoneSecondary}
+              +91 {phonePrimary}<br />
+              +91 {phoneSecondary}
             </p>
           </div>
 
@@ -96,7 +111,7 @@ export const ContactSection: React.FC = () => {
             </div>
             <h3 className="font-bold text-slate-900 font-serif text-sm pt-2">Email Address</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              {INITIAL_SITE_SETTINGS.emailPrimary}
+              {emailPrimary}
             </p>
           </div>
 

@@ -11,7 +11,7 @@ import {
 } from '../types';
 
 import logoImg from '../assets/images/lfs_school_logo_1786296584817.jpg';
-import heroBuildingImg from '../assets/images/lfs_hero_building_1786296601348.jpg';
+import heroBuildingImg from '../assets/images/lfs_campus_hero_building_1786724204193.jpg';
 import scienceLabImg from '../assets/images/lfs_science_lab_1786296616771.jpg';
 import culturalEventImg from '../assets/images/lfs_cultural_event_1786296632301.jpg';
 

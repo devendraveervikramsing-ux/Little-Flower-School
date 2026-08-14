@@ -1,7 +1,17 @@
 import React from 'react';
 import { BookOpen, BookCheck, Clock, ShieldAlert, Award, FileText } from 'lucide-react';
+import { SectionContent } from '../types';
 
-export const LibrarySection: React.FC = () => {
+interface LibrarySectionProps {
+  content?: SectionContent;
+}
+
+export const LibrarySection: React.FC<LibrarySectionProps> = ({ content }) => {
+  const headingText = content?.heading || 'Central Library & Reading Resource Center';
+  const subheadingText = content?.subheading || 'Knowledge Hub';
+  const descText = content?.content || 'A quiet sanctuary fostering independent study, research, literature appreciation, and board exam preparation.';
+  const libraryImg = content?.mainImage || 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80';
+
   const libraryRules = [
     'Silence and decorum must be strictly maintained in the library reading hall at all times.',
     'Students may borrow up to 2 books at a time for a period of 7 days.',
@@ -15,14 +25,14 @@ export const LibrarySection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-100/70 px-3 py-1 rounded-full border border-sky-200">
-            Knowledge Hub
+            {subheadingText}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Central Library & Reading Resource Center
+            {headingText}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            A quiet sanctuary fostering independent study, research, literature appreciation, and board exam preparation.
+            {descText}
           </p>
         </div>
 
@@ -30,7 +40,7 @@ export const LibrarySection: React.FC = () => {
           
           <div className="lg:col-span-5 rounded-2xl overflow-hidden shadow-md border border-slate-200">
             <img 
-              src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80" 
+              src={libraryImg} 
               alt="Little Flower School Library" 
               className="w-full h-80 object-cover"
               referrerPolicy="no-referrer"

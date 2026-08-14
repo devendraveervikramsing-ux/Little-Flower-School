@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
 import { Shirt, ShieldAlert, CheckCircle2, FileText, UserCheck } from 'lucide-react';
 import { UNIFORM_RULES } from '../data/schoolData';
+import { SectionContent } from '../types';
 
-export const RulesUniformSection: React.FC = () => {
+interface RulesUniformSectionProps {
+  content?: SectionContent;
+}
+
+export const RulesUniformSection: React.FC<RulesUniformSectionProps> = ({ content }) => {
   const [seasonFilter, setSeasonFilter] = useState<'All' | 'Summer' | 'Winter' | 'P.T. / House'>('All');
+
+  const headingText = content?.heading || 'Rules of Discipline & School Uniform Code';
+  const subheadingText = content?.subheading || 'Student & Parent Corner';
+  const descText = content?.content || 'Fostering character, personal hygiene, orderliness, and mutual respect across Little Flower School.';
 
   const filteredUniforms = seasonFilter === 'All'
     ? UNIFORM_RULES
@@ -31,14 +40,14 @@ export const RulesUniformSection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-100/70 px-3 py-1 rounded-full border border-sky-200">
-            Student & Parent Corner
+            {subheadingText}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Rules of Discipline & School Uniform Code
+            {headingText}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            Fostering character, personal hygiene, orderliness, and mutual respect across Little Flower School.
+            {descText}
           </p>
         </div>
 

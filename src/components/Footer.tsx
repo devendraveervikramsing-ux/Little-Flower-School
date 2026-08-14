@@ -10,16 +10,25 @@ import {
   Heart
 } from 'lucide-react';
 import { OFFICIAL_LOGO_URL, INITIAL_SITE_SETTINGS } from '../data/schoolData';
+import { SiteSettings } from '../types';
 
 interface FooterProps {
   onSelectTab: (tabId: string) => void;
   onOpenAdmin: () => void;
+  siteSettings?: SiteSettings;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
+export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin, siteSettings }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const logo = siteSettings?.logoUrl || OFFICIAL_LOGO_URL;
+  const schoolName = siteSettings?.schoolName || "LITTLE FLOWER SCHOOL";
+  const address = siteSettings?.address || INITIAL_SITE_SETTINGS.address;
+  const phonePrimary = siteSettings?.phonePrimary || INITIAL_SITE_SETTINGS.phonePrimary;
+  const phoneSecondary = siteSettings?.phoneSecondary || INITIAL_SITE_SETTINGS.phoneSecondary;
+  const emailPrimary = siteSettings?.emailPrimary || INITIAL_SITE_SETTINGS.emailPrimary;
 
   return (
     <footer className="bg-sky-950 text-slate-300 border-t border-sky-900">
@@ -32,14 +41,14 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               <img 
-                src={OFFICIAL_LOGO_URL} 
+                src={logo} 
                 alt="Little Flower School Official Seal" 
                 className="w-14 h-14 object-contain rounded-full bg-white p-1 border border-slate-700"
                 referrerPolicy="no-referrer"
               />
               <div>
                 <h3 className="text-xl font-bold font-serif text-white tracking-wide">
-                  LITTLE FLOWER SCHOOL
+                  {schoolName}
                 </h3>
                 <p className="text-xs text-amber-400 font-semibold">
                   Kalyan Bhadarsa, Ayodhya, Uttar Pradesh
@@ -102,17 +111,17 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin }) => {
             <div className="space-y-2 text-xs text-slate-300">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                <span>{INITIAL_SITE_SETTINGS.address}</span>
+                <span>{address}</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>+91 {INITIAL_SITE_SETTINGS.phonePrimary} / {INITIAL_SITE_SETTINGS.phoneSecondary}</span>
+                <span>+91 {phonePrimary} / {phoneSecondary}</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>{INITIAL_SITE_SETTINGS.emailPrimary}</span>
+                <span>{emailPrimary}</span>
               </div>
             </div>
 

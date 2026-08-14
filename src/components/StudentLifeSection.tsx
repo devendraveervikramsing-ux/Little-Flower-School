@@ -1,8 +1,17 @@
 import React from 'react';
 import { Music, Flag, Trophy, Sparkles, Award, Users, CheckCircle2 } from 'lucide-react';
 import { CULTURAL_EVENT_URL } from '../data/schoolData';
+import { SectionContent } from '../types';
 
-export const StudentLifeSection: React.FC = () => {
+interface StudentLifeSectionProps {
+  content?: SectionContent;
+}
+
+export const StudentLifeSection: React.FC<StudentLifeSectionProps> = ({ content }) => {
+  const headingText = content?.heading || 'Student Life & Character Development';
+  const subheadingText = content?.subheading || 'Co-Curricular Growth';
+  const descText = content?.content || 'Beyond textbooks: cultivating artistic expression, musical rhythm, athletic stamina, and leadership discipline.';
+
   const clubs = [
     {
       title: 'School Ceremonial Brass Band',
@@ -36,14 +45,14 @@ export const StudentLifeSection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-            Co-Curricular Growth
+            {subheadingText}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Student Life & Character Development
+            {headingText}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            Beyond textbooks: cultivating artistic expression, musical rhythm, athletic stamina, and leadership discipline.
+            {descText}
           </p>
         </div>
 

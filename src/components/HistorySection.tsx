@@ -1,8 +1,18 @@
 import React from 'react';
 import { Calendar, Award, Sparkles, Building2, ShieldCheck } from 'lucide-react';
 import { CULTURAL_EVENT_URL } from '../data/schoolData';
+import { SectionContent } from '../types';
 
-export const HistorySection: React.FC = () => {
+interface HistorySectionProps {
+  content?: SectionContent;
+}
+
+export const HistorySection: React.FC<HistorySectionProps> = ({ content }) => {
+  const heading = content?.heading || "History of Little Flower School";
+  const subheading = content?.subheading || "Our Journey & Legacy";
+  const bodyDesc = content?.content || "Tracing 10 years of dedication, growth, and academic leadership in Kalyan Bhadarsa, Ayodhya.";
+  const mainImg = content?.mainImage || CULTURAL_EVENT_URL;
+
   const milestones = [
     {
       year: '2015',
@@ -37,14 +47,14 @@ export const HistorySection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-100/70 px-3 py-1 rounded-full border border-sky-200">
-            Our Journey & Legacy
+            {subheading}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            History of Little Flower School
+            {heading}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            Tracing 10 years of dedication, growth, and academic leadership in Kalyan Bhadarsa, Ayodhya.
+            {bodyDesc}
           </p>
         </div>
 
@@ -68,7 +78,7 @@ export const HistorySection: React.FC = () => {
 
               <div className="rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
                 <img 
-                  src={CULTURAL_EVENT_URL} 
+                  src={mainImg} 
                   alt="Decennial Stage Event" 
                   className="w-full h-48 object-cover"
                   referrerPolicy="no-referrer"

@@ -166,6 +166,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newAdminName, setNewAdminName] = useState('');
   const [newAdminRole, setNewAdminRole] = useState<'OWNER' | 'ADMIN' | 'EDITOR'>('ADMIN');
 
+  // Upload states for new items
+  const [newFacilityImg, setNewFacilityImg] = useState('');
+  const [newEventImg, setNewEventImg] = useState('');
+  const [newGalleryImg, setNewGalleryImg] = useState('');
+  const [newStaffImg, setNewStaffImg] = useState('');
+
   // Load Admin user profile & admin list
   useEffect(() => {
     setDraftSections(sectionsData);
@@ -810,6 +816,234 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
 
+          {/* MANAGEMENT & LEADERSHIP TAB */}
+          {activeTab === 'management' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                  <h2 className="text-xl font-bold font-serif text-white">Management & Leadership Messages</h2>
+                  <p className="text-xs text-slate-400">Update Principal Message, Manager Message, and official photos</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await handleSaveSectionClick('management');
+                    await onUpdateSiteSettings(draftSettings);
+                  }}
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-md"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>SAVE CHANGES</span>
+                </button>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-6 text-xs">
+                {/* Principal Message & Photo */}
+                <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4">
+                  <h3 className="text-sm font-bold text-white font-serif border-b border-slate-700 pb-2">
+                    Principal Message & Portrait
+                  </h3>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-slate-200">Principal's Name</label>
+                    <input 
+                      type="text" 
+                      value={draftSettings.principalName || 'Fr. Stephen Mathew'}
+                      onChange={(e) => setDraftSettings({ ...draftSettings, principalName: e.target.value })}
+                      className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                    />
+                  </div>
+
+                  <ImageUploaderControl 
+                    label="Principal Portrait Photo"
+                    currentUrl={draftSettings.principalPhoto || ''}
+                    onUrlChange={(url) => setDraftSettings({ ...draftSettings, principalPhoto: url })}
+                    folder="management"
+                  />
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-slate-200">Principal's Address / Message</label>
+                    <textarea 
+                      rows={5}
+                      value={draftSettings.principalMessage || ''}
+                      onChange={(e) => setDraftSettings({ ...draftSettings, principalMessage: e.target.value })}
+                      className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                      placeholder="Principal's message to students and parents..."
+                    ></textarea>
+                  </div>
+                </div>
+
+                {/* Manager Message & Photo */}
+                <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4">
+                  <h3 className="text-sm font-bold text-white font-serif border-b border-slate-700 pb-2">
+                    Manager Message & Portrait
+                  </h3>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-slate-200">Manager's Name</label>
+                    <input 
+                      type="text" 
+                      value={draftSettings.managerName || 'Fr. George Varghese'}
+                      onChange={(e) => setDraftSettings({ ...draftSettings, managerName: e.target.value })}
+                      className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                    />
+                  </div>
+
+                  <ImageUploaderControl 
+                    label="Manager Portrait Photo"
+                    currentUrl={draftSettings.managerPhoto || ''}
+                    onUrlChange={(url) => setDraftSettings({ ...draftSettings, managerPhoto: url })}
+                    folder="management"
+                  />
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-slate-200">Manager's Address / Message</label>
+                    <textarea 
+                      rows={5}
+                      value={draftSettings.managerMessage || ''}
+                      onChange={(e) => setDraftSettings({ ...draftSettings, managerMessage: e.target.value })}
+                      className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                      placeholder="Manager's message to the school community..."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ACADEMICS SECTION TAB */}
+          {activeTab === 'academics' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                  <h2 className="text-xl font-bold font-serif text-white">Academics & Curriculum</h2>
+                  <p className="text-xs text-slate-400">Edit curriculum framework, CISCE board details, and examination methodology</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSaveSectionClick('academics')}
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-md"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>SAVE CHANGES</span>
+                </button>
+              </div>
+
+              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4 text-xs">
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-200">Academics Heading</label>
+                  <input 
+                    type="text" 
+                    value={draftSections.academics?.heading || 'Academic Excellence & CISCE Curriculum'}
+                    onChange={(e) => updateDraftSection('academics', { heading: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-200">Curriculum Description</label>
+                  <textarea 
+                    rows={4}
+                    value={draftSections.academics?.content || 'Affiliated to the Council for the Indian School Certificate Examinations (CISCE), New Delhi (School Code: UP446).'}
+                    onChange={(e) => updateDraftSection('academics', { content: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* LIBRARY SECTION TAB */}
+          {activeTab === 'library' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                  <h2 className="text-xl font-bold font-serif text-white">Library & Knowledge Center</h2>
+                  <p className="text-xs text-slate-400">Edit library photo, reading resource center description, and borrowing guidelines</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSaveSectionClick('library')}
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-md"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>SAVE CHANGES</span>
+                </button>
+              </div>
+
+              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4 text-xs">
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-200">Library Section Heading</label>
+                  <input 
+                    type="text" 
+                    value={draftSections.library?.heading || 'Central Library & Reading Resource Center'}
+                    onChange={(e) => updateDraftSection('library', { heading: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                  />
+                </div>
+
+                <ImageUploaderControl 
+                  label="Library Showcase Photo"
+                  currentUrl={draftSections.library?.mainImage || ''}
+                  onUrlChange={(url) => updateDraftSection('library', { mainImage: url })}
+                  folder="library"
+                />
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-200">Library Description</label>
+                  <textarea 
+                    rows={4}
+                    value={draftSections.library?.content || 'A quiet sanctuary fostering independent study, research, literature appreciation, and board exam preparation.'}
+                    onChange={(e) => updateDraftSection('library', { content: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STUDENT LIFE TAB */}
+          {activeTab === 'studentLife' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                  <h2 className="text-xl font-bold font-serif text-white">Student Life & Co-Curricular Clubs</h2>
+                  <p className="text-xs text-slate-400">Edit brass band, cultural events, house councils, and athletic sports</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSaveSectionClick('studentLife')}
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-md"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>SAVE CHANGES</span>
+                </button>
+              </div>
+
+              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4 text-xs">
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-200">Student Life Heading</label>
+                  <input 
+                    type="text" 
+                    value={draftSections.studentLife?.heading || 'Student Life & Character Development'}
+                    onChange={(e) => updateDraftSection('studentLife', { heading: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-200">Student Life Description</label>
+                  <textarea 
+                    rows={4}
+                    value={draftSections.studentLife?.content || 'Beyond textbooks: cultivating artistic expression, musical rhythm, athletic stamina, and leadership discipline.'}
+                    onChange={(e) => updateDraftSection('studentLife', { content: e.target.value })}
+                    className="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* FACILITIES MANAGER TAB */}
           {activeTab === 'facilities' && (
             <div className="space-y-6">
@@ -830,18 +1064,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   const name = (form.elements.namedItem('facName') as HTMLInputElement).value;
                   const cat = (form.elements.namedItem('facCat') as HTMLInputElement).value;
                   const desc = (form.elements.namedItem('facDesc') as HTMLTextAreaElement).value;
-                  const img = (form.elements.namedItem('facImg') as HTMLInputElement).value;
 
                   if (!name || !desc) return;
                   onAddFacility({
                     name,
                     category: cat || 'Infrastructure',
                     description: desc,
-                    imageUrl: img || 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80',
+                    imageUrl: newFacilityImg || 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80',
                     features: ['Modern Amenities', 'Student Safety First'],
                     isHidden: false
                   });
                   form.reset();
+                  setNewFacilityImg('');
                   triggerSaveNotification(`Facility "${name}" added!`);
                 }} className="space-y-3 text-xs">
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -860,11 +1094,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     />
                   </div>
 
-                  <input 
-                    name="facImg"
-                    type="url" 
-                    placeholder="Image URL" 
-                    className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" 
+                  <ImageUploaderControl 
+                    label="Facility Image"
+                    currentUrl={newFacilityImg}
+                    onUrlChange={setNewFacilityImg}
+                    folder="facilities"
                   />
 
                   <textarea 
@@ -910,6 +1144,79 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <p className="text-xs text-slate-400">Publish school functions, celebrations, sports meets, and photo albums</p>
               </div>
 
+              <div className="bg-slate-800 border border-slate-700 p-5 rounded-2xl space-y-4">
+                <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-amber-400" />
+                  Add New Event Item
+                </h3>
+
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.target as HTMLFormElement;
+                  const title = (form.elements.namedItem('evTitle') as HTMLInputElement).value;
+                  const date = (form.elements.namedItem('evDate') as HTMLInputElement).value;
+                  const cat = (form.elements.namedItem('evCat') as HTMLInputElement).value;
+                  const desc = (form.elements.namedItem('evDesc') as HTMLTextAreaElement).value;
+
+                  if (!title || !desc) return;
+                  onAddEvent({
+                    title,
+                    date: date || new Date().toISOString().split('T')[0],
+                    category: cat || 'Celebration',
+                    description: desc,
+                    coverImage: newEventImg || 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
+                    isHighlight: true
+                  });
+                  form.reset();
+                  setNewEventImg('');
+                  triggerSaveNotification(`Event "${title}" published!`);
+                }} className="space-y-3 text-xs">
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    <input 
+                      name="evTitle" 
+                      type="text" 
+                      placeholder="Event Title" 
+                      className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white sm:col-span-2" 
+                      required 
+                    />
+                    <input 
+                      name="evDate" 
+                      type="date" 
+                      className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" 
+                    />
+                  </div>
+
+                  <input 
+                    name="evCat" 
+                    type="text" 
+                    placeholder="Event Category (e.g. Annual Day, Sports Gala, Decennial Celebration)" 
+                    className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" 
+                  />
+
+                  <ImageUploaderControl 
+                    label="Event Cover Image"
+                    currentUrl={newEventImg}
+                    onUrlChange={setNewEventImg}
+                    folder="events"
+                  />
+
+                  <textarea 
+                    name="evDesc"
+                    rows={2} 
+                    placeholder="Event description and highlights..." 
+                    className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white"
+                    required
+                  ></textarea>
+
+                  <button 
+                    type="submit"
+                    className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl"
+                  >
+                    Publish Event
+                  </button>
+                </form>
+              </div>
+
               <div className="grid md:grid-cols-2 gap-4">
                 {events.map((e) => (
                   <div key={e.id} className="bg-slate-800 border border-slate-700 p-4 rounded-xl flex items-start gap-4 text-xs">
@@ -947,14 +1254,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   e.preventDefault();
                   const form = e.target as HTMLFormElement;
                   const title = (form.elements.namedItem('imgTitle') as HTMLInputElement).value;
-                  const url = (form.elements.namedItem('imgUrl') as HTMLInputElement).value;
                   const cat = (form.elements.namedItem('imgCat') as HTMLSelectElement).value;
                   const caption = (form.elements.namedItem('imgCap') as HTMLInputElement).value;
 
-                  if (!title || !url) return;
+                  if (!title || !newGalleryImg) {
+                    setSaveErrorMsg('Please provide a title and select/upload an image.');
+                    return;
+                  }
                   onAddGalleryImage({
                     title,
-                    imageUrl: url,
+                    imageUrl: newGalleryImg,
                     category: cat as any,
                     caption,
                     altText: title,
@@ -962,6 +1271,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     selectionReason: 'Added via CMS'
                   });
                   form.reset();
+                  setNewGalleryImg('');
                   triggerSaveNotification(`Photo "${title}" added to Gallery!`);
                 }} className="space-y-3 text-xs">
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -986,12 +1296,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </select>
                   </div>
 
-                  <input 
-                    name="imgUrl" 
-                    type="url" 
-                    placeholder="Image URL (or use image uploader above)" 
-                    className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" 
-                    required 
+                  <ImageUploaderControl 
+                    label="Gallery Image (Select from Laptop or Media Library)"
+                    currentUrl={newGalleryImg}
+                    onUrlChange={setNewGalleryImg}
+                    folder="gallery"
                   />
 
                   <input 
@@ -1054,7 +1363,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   const dept = (form.elements.namedItem('stDept') as HTMLInputElement).value;
                   const qual = (form.elements.namedItem('stQual') as HTMLInputElement).value;
                   const type = (form.elements.namedItem('stType') as HTMLSelectElement).value;
-                  const photo = (form.elements.namedItem('stPhoto') as HTMLInputElement).value;
 
                   if (!name) return;
                   onAddStaff({
@@ -1063,9 +1371,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     department: dept || 'Academics',
                     qualification: qual || 'M.A., B.Ed.',
                     type: type as any,
-                    imageUrl: photo || 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80'
+                    imageUrl: newStaffImg || 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80'
                   });
                   form.reset();
+                  setNewStaffImg('');
                   triggerSaveNotification(`Faculty member "${name}" added!`);
                 }} className="space-y-3 text-xs">
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -1083,7 +1392,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </select>
                   </div>
 
-                  <input name="stPhoto" type="url" placeholder="Photo URL" className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+                  <ImageUploaderControl 
+                    label="Faculty Photo (Laptop Upload or URL)"
+                    currentUrl={newStaffImg}
+                    onUrlChange={setNewStaffImg}
+                    folder="staff"
+                  />
 
                   <button type="submit" className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl">
                     Add Faculty Member

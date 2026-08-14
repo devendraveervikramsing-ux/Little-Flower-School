@@ -1,8 +1,19 @@
 import React from 'react';
 import { Shield, Building, UserCheck, HeartHandshake } from 'lucide-react';
 import { INITIAL_SITE_SETTINGS } from '../data/schoolData';
+import { SectionContent, SiteSettings } from '../types';
 
-export const ManagementSection: React.FC = () => {
+interface ManagementSectionProps {
+  content?: SectionContent;
+  siteSettings?: SiteSettings;
+}
+
+export const ManagementSection: React.FC<ManagementSectionProps> = ({ content, siteSettings }) => {
+  const principalName = siteSettings?.principalName || INITIAL_SITE_SETTINGS.principalName;
+  const heading = content?.heading || "Management & Governance";
+  const subheading = content?.subheading || "Institutional Leadership";
+  const bodyDesc = content?.content || "Guided by the visionary leadership of Little Flower Mission Education Society, Gorakhpur.";
+
   const managementBodies = [
     {
       title: 'Governing Society',
@@ -20,7 +31,7 @@ export const ManagementSection: React.FC = () => {
     },
     {
       title: 'Academic Leadership',
-      name: INITIAL_SITE_SETTINGS.principalName,
+      name: principalName,
       location: 'Kalyan Bhadarsa Campus',
       desc: 'Directs day-to-day academic discipline, CISCE council coordination, teacher mentorship, and student character formation.',
       icon: UserCheck
@@ -33,14 +44,14 @@ export const ManagementSection: React.FC = () => {
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-            Institutional Leadership
+            {subheading}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900">
-            Management & Governance
+            {heading}
           </h2>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full"></div>
           <p className="text-sm text-slate-600">
-            Guided by the visionary leadership of Little Flower Mission Education Society, Gorakhpur.
+            {bodyDesc}
           </p>
         </div>
 

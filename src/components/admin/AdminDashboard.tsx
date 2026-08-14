@@ -392,7 +392,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <img 
             src={OFFICIAL_LOGO_URL} 
             alt="Little Flower School Crest" 
-            className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-slate-700 shadow-sm"
+            className="w-10 h-10 object-contain drop-shadow-sm"
             referrerPolicy="no-referrer"
           />
           <div>

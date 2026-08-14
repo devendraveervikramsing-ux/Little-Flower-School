@@ -113,11 +113,11 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 bg-white p-0.5 rounded-full border border-slate-200 shadow-xs group-hover:scale-105 transition duration-300">
+            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 flex items-center justify-center group-hover:scale-105 transition duration-300">
               <img 
                 src={logo} 
                 alt={`${schoolName} Crest Logo`} 
-                className="w-full h-full object-contain rounded-full"
+                className="w-full h-full object-contain filter drop-shadow-xs"
                 referrerPolicy="no-referrer"
               />
             </div>

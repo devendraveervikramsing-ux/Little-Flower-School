@@ -128,12 +128,14 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onApply, content }) => {
           {/* Crest / Insignia Card */}
           <div className="lg:col-span-4 flex justify-center">
             <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 p-6 rounded-3xl shadow-2xl text-center space-y-4 max-w-sm w-full">
-              <img 
-                src={OFFICIAL_LOGO_URL} 
-                alt="Little Flower School Official Seal" 
-                className="w-32 h-32 mx-auto object-contain rounded-full border-2 border-amber-400/50 p-2 bg-white"
-                referrerPolicy="no-referrer"
-              />
+              <div className="w-32 h-32 mx-auto flex items-center justify-center">
+                <img 
+                  src={OFFICIAL_LOGO_URL} 
+                  alt="Little Flower School Official Seal" 
+                  className="w-full h-full object-contain filter drop-shadow-lg"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
               <div className="space-y-1">
                 <h3 className="text-lg font-bold font-serif text-white">Truth & Service</h3>
                 <p className="text-xs text-amber-300 font-semibold uppercase tracking-wider">School Motto</p>

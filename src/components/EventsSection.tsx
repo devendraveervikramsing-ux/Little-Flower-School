@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, Tag, Image as ImageIcon, PlayCircle, X, ChevronRight, Sparkles } from 'lucide-react';
+import { Calendar, Tag, Image as ImageIcon, PlayCircle, X, ChevronRight } from 'lucide-react';
 import { SchoolEvent } from '../types';
 
 interface EventsSectionProps {
@@ -166,7 +166,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events }) => {
                     className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition"
                   >
                     <PlayCircle className="w-4 h-4" />
-                    Watch Event Recording / Video
+                    <span>Watch Event Recording / Video</span>
                   </a>
                 </div>
               )}

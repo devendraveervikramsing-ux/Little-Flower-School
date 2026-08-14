@@ -122,7 +122,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
           <img 
             src={OFFICIAL_LOGO_URL} 
             alt="Little Flower School Seal" 
-            className="w-16 h-16 mx-auto object-contain rounded-full border p-1 border-slate-200"
+            className="w-16 h-16 mx-auto object-contain drop-shadow-sm"
             referrerPolicy="no-referrer"
           />
           <h2 className="text-2xl font-bold font-serif text-slate-900">

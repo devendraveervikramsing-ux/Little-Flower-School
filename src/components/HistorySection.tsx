@@ -80,9 +80,19 @@ export const HistorySection: React.FC<HistorySectionProps> = ({ content }) => {
                 <img 
                   src={mainImg} 
                   alt="Decennial Stage Event" 
-                  className="w-full h-48 object-cover"
+                  className="w-full h-52 object-cover hover:scale-105 transition duration-500"
                   referrerPolicy="no-referrer"
                 />
+              </div>
+
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                <p className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Award className="w-4 h-4 text-amber-600" />
+                  10 Years of Educational Service (2015 – 2025)
+                </p>
+                <p className="text-slate-500">
+                  Empowering rural and semi-urban learners through holistic Catholic education, world-class infrastructure, and dedicated faculty.
+                </p>
               </div>
             </div>
           </div>

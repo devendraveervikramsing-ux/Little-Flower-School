@@ -18,6 +18,7 @@ export interface SchoolEvent {
   coverImage: string;
   photoGallery?: string[];
   videoUrl?: string;
+  externalUrl?: string;
   isPublished: boolean;
   createdAt: number;
 }

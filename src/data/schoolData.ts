@@ -10,13 +10,15 @@ import {
   SiteSettings
 } from '../types';
 
-import logoImg from '../assets/images/lfs_school_logo_1786296584817.jpg';
-import heroBuildingImg from '../assets/images/lfs_campus_hero_building_1786724204193.jpg';
+import logoImg from '../assets/images/lfs_school_logo_hd.png';
+import heroBuildingImg from '../assets/images/lfs_main1_hero.jpg';
 import scienceLabImg from '../assets/images/lfs_science_lab_1786296616771.jpg';
 import culturalEventImg from '../assets/images/lfs_cultural_event_1786296632301.jpg';
 
 export const OFFICIAL_LOGO_URL = logoImg;
+export const OFFICIAL_LOGO_EXTERNAL_URL = "https://lfsfaizabad.in/images/logo.gif";
 export const HERO_BUILDING_URL = heroBuildingImg;
+export const HERO_BUILDING_EXTERNAL_URL = "https://lfsfaizabad.in/images/main1.jpg";
 export const SCIENCE_LAB_URL = scienceLabImg;
 export const CULTURAL_EVENT_URL = culturalEventImg;
 

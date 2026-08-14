@@ -40,12 +40,14 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenAdmin, siteSe
           {/* Col 1: School Identity */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <img 
-                src={logo} 
-                alt="Little Flower School Official Seal" 
-                className="w-14 h-14 object-contain rounded-full bg-white p-1 border border-slate-700"
-                referrerPolicy="no-referrer"
-              />
+              <div className="w-14 h-14 flex-shrink-0 flex items-center justify-center">
+                <img 
+                  src={logo} 
+                  alt="Little Flower School Official Seal" 
+                  className="w-full h-full object-contain filter drop-shadow-md"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
               <div>
                 <h3 className="text-xl font-bold font-serif text-white tracking-wide">
                   {schoolName}
